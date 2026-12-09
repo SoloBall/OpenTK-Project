@@ -11,6 +11,8 @@ struct Node
     //both 0,0,0,0
     vec4 Min, Max;
     Triangle triangle1, triangle2, triangle3, triangle4;
+    int isChecked;
+    vec3 filler;
 };
 
 layout(std430, binding = 0) buffer Nodes
@@ -66,6 +68,24 @@ void main(){
 
         while (true)
         {
+            if (nodes[index].isChecked == 1)
+            {
+                if (nodes[nodes[nodes[index].Parent].Left] == nodes[index])
+                {
+                    index = nodes[nodes[index].Parent].Right;
+                }
+                if (nodes[nodes[nodes[index].Parent].Right] == nodes[index])
+                {
+                    if (nodes[index].Parent == 0)
+                    {
+                        break;
+                    }
+                    else 
+                    {
+                        index = nodes[index].Parent;
+                    }
+                }
+            }
             // vectors that describes the rays that may or may not intersect with AABB
             vec3 rayEntry = (nodes[index].Min.xyz - fPos) / directionToSun;
             vec3 rayExit = (nodes[index].Max.xyz - fPos) / directionToSun;
@@ -83,6 +103,7 @@ void main(){
             // This way, we compare the smallest exit with the biggest entry, which, for a true intersection, will always lead to a smaller entry + if the hit is behind
             if (tEntry > tExit || tEntry <= 0) // no hit
             {
+                nodes[index].isChecked = 1;
                 if (index == 0)
                 {
                     // missed first node, not hits
@@ -104,6 +125,7 @@ void main(){
                         doBreak = true;
                         break;
                     }
+                    doContinue = true;
                 }
             }
             if (doBreak)
@@ -193,6 +215,7 @@ void main(){
                 }
                  while (true)
                 {
+                    nodes[index].isChecked = 1;
                     if (nodes[nodes[index].Parent].Left == index) 
                     {
                         // missed left node, go to right

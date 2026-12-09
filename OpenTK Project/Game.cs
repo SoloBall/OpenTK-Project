@@ -121,10 +121,12 @@ namespace OpenTK_Project
             if ( keyboardInput.IsKeyPressed(Keys.E) )
             {
                 CreateGrid();
+                isPrimitivesDirty = true;
             }
             if ( keyboardInput.IsKeyPressed(Keys.X) )
             {
                 objects!.Clear();
+                isPrimitivesDirty = true;
             }
             if ( keyboardInput.IsKeyPressed(Keys.Y) )
             {
@@ -132,6 +134,7 @@ namespace OpenTK_Project
                 SceneObject rectangle = new(new Vector3(1, 1, 1), camera.Position + camera.Front * 3, randomColor, modelURL: "/Entity/madara");
                 rectangle.Mesh.Rotate(Vector3.UnitX, 90);
                 objects!.Add(rectangle);
+                isPrimitivesDirty = true;
             }
             if ( keyboardInput.IsKeyPressed(Keys.D1) )
             {
@@ -180,12 +183,14 @@ namespace OpenTK_Project
                         }
                             break;
                 }
+                isPrimitivesDirty = true;
             }
             if ( MouseState.IsButtonPressed(MouseButton.Middle) )
             {
                 SceneObject rectangle = new(new Vector3(100, 100, 100), camera.Position + camera.Front * 3, Color4.Yellow, modelURL: "Entity/cow");
                 rectangle.Mesh.Rotate(Vector3.UnitX, 90);
                 objects!.Add(rectangle);
+                isPrimitivesDirty = true;
             }
             if ( MouseState.IsButtonPressed(MouseButton.Right) )
             {
@@ -262,6 +267,7 @@ namespace OpenTK_Project
                 Vector3 newPosition = Vector3.Lerp(selectedRectangle.Mesh.LocalOrigin, camera.Position + camera.Front * distance, 0.01f + deltaTime * 2);
                 selectedRectangle.Mesh.LocalOrigin = newPosition;
                 selectedRectangle.Mesh.Rotate(new Vector3(1, 1, 1), 50*deltaTime);
+                isPrimitivesDirty = true;
             }
         }
         void UpdateSun( )
@@ -354,7 +360,6 @@ namespace OpenTK_Project
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
             // switch to buffersubdata when too slow
 
-            isPrimitivesDirty = true; // change to only when something changes
             if ( isPrimitivesDirty )
             {
                 UpdatePrimitives();
@@ -417,9 +422,9 @@ namespace OpenTK_Project
                 }
                 for ( int i = 0; i < obj.Mesh.Indices.Length; i += 3 )
                 {
-                    Vector3 a = RotateVector(obj.Mesh.Orientation, obj.Mesh.Vertices[obj.Mesh.Indices[i]].Position) + obj.Mesh.LocalOrigin;
-                    Vector3 b = RotateVector(obj.Mesh.Orientation, obj.Mesh.Vertices[obj.Mesh.Indices[i + 1]].Position) + obj.Mesh.LocalOrigin;
-                    Vector3 c = RotateVector(obj.Mesh.Orientation, obj.Mesh.Vertices[obj.Mesh.Indices[i + 2]].Position) + obj.Mesh.LocalOrigin;
+                    Vector3 a = RotateVector(obj.Mesh.Orientation, (obj.Mesh.Vertices[obj.Mesh.Indices[i]].Position) * obj.Mesh.Scale) + obj.Mesh.LocalOrigin;
+                    Vector3 b = RotateVector(obj.Mesh.Orientation, obj.Mesh.Vertices[obj.Mesh.Indices[i + 1]].Position * obj.Mesh.Scale) + obj.Mesh.LocalOrigin;
+                    Vector3 c = RotateVector(obj.Mesh.Orientation, obj.Mesh.Vertices[obj.Mesh.Indices[i + 2]].Position * obj.Mesh.Scale) + obj.Mesh.LocalOrigin;
 
                     Vector3 Min = new Vector3(Math.Min(c.X, Math.Min(a.X, b.X)), Math.Min(c.Y, Math.Min(a.Y, b.Y)), Math.Min(c.Z, Math.Min(a.Z, b.Z)));
                     Vector3 Max = new Vector3(Math.Max(c.X, Math.Max(a.X, b.X)), Math.Max(c.Y, Math.Max(a.Y, b.Y)), Math.Max(c.Z, Math.Max(a.Z, b.Z)));
