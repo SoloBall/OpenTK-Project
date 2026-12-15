@@ -19,7 +19,9 @@ namespace OpenTK_Project.Logic.Raytracing
         public ShaderPrimitive triangle4 = new();
         
         public int isChecked = 0;
-        public Vector3 filler = new();
+        public int pad0 = 0;
+        public int pad1 = 0;
+        public int pad2 = 0;
 
         public ShaderNode() { }
     }

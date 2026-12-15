@@ -12,7 +12,9 @@ struct Node
     vec4 Min, Max;
     Triangle triangle1, triangle2, triangle3, triangle4;
     int isChecked;
-    vec3 filler;
+    int pad0; // coconuts
+    int pad1;
+    int pad2;
 };
 
 layout(std430, binding = 0) buffer Nodes
@@ -70,11 +72,11 @@ void main(){
         {
             if (nodes[index].isChecked == 1)
             {
-                if (nodes[nodes[nodes[index].Parent].Left] == nodes[index])
+                if (nodes[nodes[index].Parent].Left == index)
                 {
                     index = nodes[nodes[index].Parent].Right;
                 }
-                if (nodes[nodes[nodes[index].Parent].Right] == nodes[index])
+                if (nodes[nodes[index].Parent].Right == index)
                 {
                     if (nodes[index].Parent == 0)
                     {
@@ -101,7 +103,7 @@ void main(){
             bool doContinue = false;
             bool doBreak = false;
             // This way, we compare the smallest exit with the biggest entry, which, for a true intersection, will always lead to a smaller entry + if the hit is behind
-            if (tEntry > tExit || tEntry <= 0) // no hit
+            if (tEntry > tExit || tExit <= 0) // no hit
             {
                 nodes[index].isChecked = 1;
                 if (index == 0)
@@ -158,7 +160,6 @@ void main(){
                 // whats the shortest intersecting triangle?
                 for (int i = 0; i < trianglesCount; i++)
                 {
-                    color = darkFragColor * 0.0f;
                     Triangle triangle;
                     switch (i) 
                     {
@@ -225,6 +226,8 @@ void main(){
                     }
                     // we're in a right node, and we missed it.
                     index = nodes[index].Parent;
+                    nodes[index].isChecked = 1;
+                    doContinue;
                     if (index == 0)
                     {
                         doBreak = true;
@@ -242,13 +245,21 @@ void main(){
             }
             else 
             {
-                if (nodes[index].Left != 0)
-                {
-                    // left child and no triangles
+                if (nodes[index].Left != 0){
                     index = nodes[index].Left;
                     continue;
                 }
-                break;
+                if (nodes[nodes[index].Parent].Left == index)
+                {
+                    // left child no triangles, skip to Right
+                    index = nodes[nodes[index].Parent].Right;
+                }
+                else 
+                {
+                    index = nodes[index].Parent;
+                    nodes[index].isChecked = 1;
+                    continue;
+                }
             }
          }
     if (shortestRayLength < 3.4e38) 

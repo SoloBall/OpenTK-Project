@@ -35,7 +35,7 @@ namespace OpenTK_Project
 
         private string equippedModel = "cube";
 
-        public Game(int width = 1920, int height = 1080, string title = "Base Window") : base(GameWindowSettings.Default,
+        public Game(int width = 1280, int height = 720, string title = "Base Window") : base(GameWindowSettings.Default,
             new NativeWindowSettings()
             {
                 Title = title,
